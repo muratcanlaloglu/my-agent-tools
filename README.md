@@ -40,6 +40,7 @@ print(weather.to_markdown())
 from my_agent_tools import default_registry
 
 openai_tools = default_registry.to_openai_tools()
+openai_responses_tools = default_registry.to_openai_responses_tools()
 anthropic_tools = default_registry.to_anthropic_tools()
 
 output_json = default_registry.execute_json(
@@ -47,6 +48,8 @@ output_json = default_registry.execute_json(
     '{"query": "latest python release", "max_results": 3}',
 )
 ```
+
+See [`examples/`](examples/) for full working scripts (`openai_chat_completions.py`, `openai_responses.py`, and `direct_usage.py`).
 
 ### Adding a New Tool
 

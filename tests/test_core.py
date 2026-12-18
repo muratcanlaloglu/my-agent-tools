@@ -95,6 +95,17 @@ def test_schema_exporters() -> None:
     assert strict_openai["function"]["parameters"]["additionalProperties"] is False
     assert set(strict_openai["function"]["parameters"]["required"]) == {"text", "repeat"}
 
+    responses_schema = tool.to_openai_responses_schema()
+    assert responses_schema["type"] == "function"
+    assert responses_schema["name"] == "echo"
+    assert "function" not in responses_schema
+    assert "strict" not in responses_schema
+
+    strict_responses = tool.to_openai_responses_schema(strict=True)
+    assert strict_responses["strict"] is True
+    assert strict_responses["parameters"]["additionalProperties"] is False
+    assert set(strict_responses["parameters"]["required"]) == {"text", "repeat"}
+
     anthropic_schema = tool.to_anthropic_schema()
     assert anthropic_schema["name"] == "echo"
     assert "input_schema" in anthropic_schema
@@ -109,6 +120,7 @@ def test_registry_operations_and_default_registry() -> None:
     assert default_registry.names(tag="search") == ["web_search"]
     assert default_registry.names(tag="weather") == ["get_weather"]
     assert len(default_registry.to_openai_tools()) == 3
+    assert len(default_registry.to_openai_responses_tools()) == 3
     assert len(default_registry.to_anthropic_tools()) == 3
     assert len(default_registry.to_json_schemas()) == 3
 

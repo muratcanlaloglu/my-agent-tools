@@ -9,6 +9,7 @@ from my_agent_tools.core import (
     ToolValidationError,
     to_anthropic_schema,
     to_json_schema,
+    to_openai_responses_schema,
     to_openai_schema,
 )
 from my_agent_tools.tools.weather import (
@@ -76,6 +77,7 @@ __all__ = [
     "read_page_tool",
     "to_anthropic_schema",
     "to_json_schema",
+    "to_openai_responses_schema",
     "to_openai_schema",
     "web_search",
     "web_search_tool",

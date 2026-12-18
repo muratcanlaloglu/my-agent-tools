@@ -10,6 +10,7 @@ from my_agent_tools.core.exceptions import (
 from my_agent_tools.core.schemas import (
     to_anthropic_schema,
     to_json_schema,
+    to_openai_responses_schema,
     to_openai_schema,
 )
 
@@ -22,5 +23,6 @@ __all__ = [
     "ToolValidationError",
     "to_anthropic_schema",
     "to_json_schema",
+    "to_openai_responses_schema",
     "to_openai_schema",
 ]

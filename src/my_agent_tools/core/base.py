@@ -18,6 +18,7 @@ from my_agent_tools.core.exceptions import (
 from my_agent_tools.core.schemas import (
     to_anthropic_schema,
     to_json_schema,
+    to_openai_responses_schema,
     to_openai_schema,
 )
 
@@ -130,8 +131,17 @@ class Tool(Generic[InputT, OutputT]):
         return to_json_schema(self.input_model, strict=strict)
 
     def to_openai_schema(self, *, strict: bool = False) -> dict[str, Any]:
-        """Return an OpenAI-compatible function tool schema."""
+        """Return an OpenAI Chat Completions function tool schema."""
         return to_openai_schema(
+            name=self.name,
+            description=self.description,
+            input_model=self.input_model,
+            strict=strict,
+        )
+
+    def to_openai_responses_schema(self, *, strict: bool = False) -> dict[str, Any]:
+        """Return an OpenAI Responses API function tool schema."""
+        return to_openai_responses_schema(
             name=self.name,
             description=self.description,
             input_model=self.input_model,
@@ -225,8 +235,17 @@ class ToolRegistry:
         tag: str | None = None,
         strict: bool = False,
     ) -> list[dict[str, Any]]:
-        """Export all matching tools in OpenAI tool schema format."""
+        """Export all matching tools in OpenAI Chat Completions format."""
         return [tool.to_openai_schema(strict=strict) for tool in self.list(tag=tag)]
+
+    def to_openai_responses_tools(
+        self,
+        *,
+        tag: str | None = None,
+        strict: bool = False,
+    ) -> list[dict[str, Any]]:
+        """Export all matching tools in OpenAI Responses API format."""
+        return [tool.to_openai_responses_schema(strict=strict) for tool in self.list(tag=tag)]
 
     def to_anthropic_tools(self, *, tag: str | None = None) -> list[dict[str, Any]]:
         """Export all matching tools in Anthropic tool schema format."""

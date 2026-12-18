@@ -26,7 +26,7 @@ def to_openai_schema(
     input_model: type[BaseModel],
     strict: bool = False,
 ) -> dict[str, Any]:
-    """Export tool definition in OpenAI Chat Completions / Responses function format."""
+    """Export tool definition in OpenAI Chat Completions function format."""
     function_def: dict[str, Any] = {
         "name": name,
         "description": description,
@@ -39,6 +39,26 @@ def to_openai_schema(
         "type": "function",
         "function": function_def,
     }
+
+
+def to_openai_responses_schema(
+    *,
+    name: str,
+    description: str,
+    input_model: type[BaseModel],
+    strict: bool = False,
+) -> dict[str, Any]:
+    """Export tool definition in OpenAI Responses API function format."""
+    schema: dict[str, Any] = {
+        "type": "function",
+        "name": name,
+        "description": description,
+        "parameters": to_json_schema(input_model, strict=strict),
+    }
+    if strict:
+        schema["strict"] = True
+
+    return schema
 
 
 def to_anthropic_schema(
