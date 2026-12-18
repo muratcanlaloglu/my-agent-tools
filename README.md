@@ -52,7 +52,7 @@ output_json = default_registry.execute_json(
 )
 ```
 
-See [`examples/`](examples/) for full working scripts (`openai_chat_completions.py`, `openai_responses.py`, and `direct_usage.py`).
+See [`examples/`](examples/) for full working scripts (`openai_chat_completions.py`, `openai_responses.py`, `langchain_agent.py`, and `direct_usage.py`).
 
 ### Adding a New Tool
 
