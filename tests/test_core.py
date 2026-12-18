@@ -115,14 +115,17 @@ def test_registry_operations_and_default_registry() -> None:
     assert "web_search" in default_registry
     assert "read_page" in default_registry
     assert "get_weather" in default_registry
-    assert len(default_registry) == 3
+    assert "get_current_time" in default_registry
+    assert "calculate" in default_registry
+    assert len(default_registry) == 5
     assert default_registry.names(tag="web") == ["web_search", "read_page"]
     assert default_registry.names(tag="search") == ["web_search"]
     assert default_registry.names(tag="weather") == ["get_weather"]
-    assert len(default_registry.to_openai_tools()) == 3
-    assert len(default_registry.to_openai_responses_tools()) == 3
-    assert len(default_registry.to_anthropic_tools()) == 3
-    assert len(default_registry.to_json_schemas()) == 3
+    assert default_registry.names(tag="utility") == ["get_current_time", "calculate"]
+    assert len(default_registry.to_openai_tools()) == 5
+    assert len(default_registry.to_openai_responses_tools()) == 5
+    assert len(default_registry.to_anthropic_tools()) == 5
+    assert len(default_registry.to_json_schemas()) == 5
 
     registry = create_default_registry()
     echo = _make_echo_tool()

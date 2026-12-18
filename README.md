@@ -9,6 +9,8 @@ Framework-agnostic Python functions with Pydantic schemas, ready to plug into Op
 - `web_search` — Web search via [`ddgs`](https://github.com/deedy5/ddgs)
 - `read_page` — Fetch a URL and extract clean Markdown/text (`httpx` + `trafilatura` / `bs4`)
 - `get_weather` — Current weather and forecast by city via [`wttr.in`](https://github.com/chubin/wttr.in)
+- `get_current_time` — Current date/time for any IANA timezone (`zoneinfo`)
+- `calculate` — Safe AST-based math expression evaluator
 
 ## Setup
 
@@ -21,7 +23,11 @@ uv sync
 ### Direct Python
 
 ```python
-from my_agent_tools import get_weather, read_page, web_search
+from my_agent_tools import calculate, get_current_time, get_weather, read_page, web_search
+
+print(get_current_time("Europe/Istanbul").to_markdown())
+print(calculate("sqrt(144) + 2**8").to_markdown())
+print(get_weather("Istanbul").to_markdown())
 
 results = web_search("python pydantic", max_results=5)
 print(results.to_markdown())
@@ -29,9 +35,6 @@ print(results.to_markdown())
 if results.results:
     page = read_page(results.results[0].url, max_chars=8000)
     print(page.to_markdown())
-
-weather = get_weather("Istanbul")
-print(weather.to_markdown())
 ```
 
 ### With an Agent / LLM Tool Calling

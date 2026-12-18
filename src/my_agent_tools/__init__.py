@@ -12,6 +12,18 @@ from my_agent_tools.core import (
     to_openai_responses_schema,
     to_openai_schema,
 )
+from my_agent_tools.tools.utility import (
+    CalculateInput,
+    CalculateOutput,
+    GetCurrentTimeInput,
+    GetCurrentTimeOutput,
+    calculate,
+    calculate_tool,
+    create_calculate_tool,
+    create_get_current_time_tool,
+    get_current_time,
+    get_current_time_tool,
+)
 from my_agent_tools.tools.weather import (
     GetWeatherInput,
     GetWeatherOutput,
@@ -44,6 +56,8 @@ def create_default_registry() -> ToolRegistry:
             web_search_tool,
             read_page_tool,
             get_weather_tool,
+            get_current_time_tool,
+            calculate_tool,
         ]
     )
 
@@ -51,6 +65,10 @@ def create_default_registry() -> ToolRegistry:
 default_registry = create_default_registry()
 
 __all__ = [
+    "CalculateInput",
+    "CalculateOutput",
+    "GetCurrentTimeInput",
+    "GetCurrentTimeOutput",
     "GetWeatherInput",
     "GetWeatherOutput",
     "ReadPageInput",
@@ -66,11 +84,17 @@ __all__ = [
     "WebSearchOutput",
     "WebSearchResult",
     "__version__",
+    "calculate",
+    "calculate_tool",
+    "create_calculate_tool",
     "create_default_registry",
+    "create_get_current_time_tool",
     "create_get_weather_tool",
     "create_read_page_tool",
     "create_web_search_tool",
     "default_registry",
+    "get_current_time",
+    "get_current_time_tool",
     "get_weather",
     "get_weather_tool",
     "read_page",
