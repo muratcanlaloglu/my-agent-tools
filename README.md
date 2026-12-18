@@ -8,6 +8,7 @@ Framework-agnostic Python functions with Pydantic schemas, ready to plug into Op
 
 - `web_search` — Web search via [`ddgs`](https://github.com/deedy5/ddgs)
 - `read_page` — Fetch a URL and extract clean Markdown/text (`httpx` + `trafilatura` / `bs4`)
+- `get_weather` — Current weather and forecast by city via [`wttr.in`](https://github.com/chubin/wttr.in)
 
 ## Setup
 
@@ -20,7 +21,7 @@ uv sync
 ### Direct Python
 
 ```python
-from my_agent_tools import read_page, web_search
+from my_agent_tools import get_weather, read_page, web_search
 
 results = web_search("python pydantic", max_results=5)
 print(results.to_markdown())
@@ -28,6 +29,9 @@ print(results.to_markdown())
 if results.results:
     page = read_page(results.results[0].url, max_chars=8000)
     print(page.to_markdown())
+
+weather = get_weather("Istanbul")
+print(weather.to_markdown())
 ```
 
 ### With an Agent / LLM Tool Calling

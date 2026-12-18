@@ -103,12 +103,14 @@ def test_schema_exporters() -> None:
 def test_registry_operations_and_default_registry() -> None:
     assert "web_search" in default_registry
     assert "read_page" in default_registry
-    assert len(default_registry) == 2
+    assert "get_weather" in default_registry
+    assert len(default_registry) == 3
     assert default_registry.names(tag="web") == ["web_search", "read_page"]
     assert default_registry.names(tag="search") == ["web_search"]
-    assert len(default_registry.to_openai_tools()) == 2
-    assert len(default_registry.to_anthropic_tools()) == 2
-    assert len(default_registry.to_json_schemas()) == 2
+    assert default_registry.names(tag="weather") == ["get_weather"]
+    assert len(default_registry.to_openai_tools()) == 3
+    assert len(default_registry.to_anthropic_tools()) == 3
+    assert len(default_registry.to_json_schemas()) == 3
 
     registry = create_default_registry()
     echo = _make_echo_tool()

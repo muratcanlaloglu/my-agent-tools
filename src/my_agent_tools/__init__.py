@@ -11,6 +11,14 @@ from my_agent_tools.core import (
     to_json_schema,
     to_openai_schema,
 )
+from my_agent_tools.tools.weather import (
+    GetWeatherInput,
+    GetWeatherOutput,
+    WeatherForecastDay,
+    create_get_weather_tool,
+    get_weather,
+    get_weather_tool,
+)
 from my_agent_tools.tools.web import (
     ReadPageInput,
     ReadPageOutput,
@@ -34,6 +42,7 @@ def create_default_registry() -> ToolRegistry:
         tools=[
             web_search_tool,
             read_page_tool,
+            get_weather_tool,
         ]
     )
 
@@ -41,6 +50,8 @@ def create_default_registry() -> ToolRegistry:
 default_registry = create_default_registry()
 
 __all__ = [
+    "GetWeatherInput",
+    "GetWeatherOutput",
     "ReadPageInput",
     "ReadPageOutput",
     "Tool",
@@ -49,14 +60,18 @@ __all__ = [
     "ToolNotFoundError",
     "ToolRegistry",
     "ToolValidationError",
+    "WeatherForecastDay",
     "WebSearchInput",
     "WebSearchOutput",
     "WebSearchResult",
     "__version__",
     "create_default_registry",
+    "create_get_weather_tool",
     "create_read_page_tool",
     "create_web_search_tool",
     "default_registry",
+    "get_weather",
+    "get_weather_tool",
     "read_page",
     "read_page_tool",
     "to_anthropic_schema",
