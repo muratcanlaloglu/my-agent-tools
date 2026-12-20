@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+from unittest.mock import patch
+
 import httpx
 import pytest
 
@@ -146,6 +148,26 @@ def test_read_page_rejects_unsupported_content_type_and_http_errors() -> None:
 
         with pytest.raises(ToolExecutionError, match="HTTP 404"):
             read_page("https://example.com/missing", client=client)
+
+
+def test_read_page_falls_back_to_ddgs_extract_on_http_403() -> None:
+    def blocked_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(403, text="Forbidden", request=request)
+
+    class _FakeDDGS:
+        def extract(self, url: str, fmt: str = "text_markdown") -> dict[str, str]:
+            assert fmt == "text_markdown"
+            return {"url": url, "content": "# Extracted via DDGS\n\nRecovered article body."}
+
+    with (
+        _mock_client(blocked_handler) as client,
+        patch("my_agent_tools.tools.web.read_page.DDGS", return_value=_FakeDDGS()),
+    ):
+        output = read_page("https://protected.example.com/post", client=client, ddgs_fallback=True)
+
+    assert output.url == "https://protected.example.com/post"
+    assert output.content_type == "text/markdown"
+    assert "Recovered article body." in output.content
 
 
 def test_read_page_rejects_non_http_urls() -> None:

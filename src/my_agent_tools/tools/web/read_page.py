@@ -8,6 +8,7 @@ import re
 import httpx
 import trafilatura
 from bs4 import BeautifulSoup
+from ddgs import DDGS
 
 from my_agent_tools.core.base import Tool
 from my_agent_tools.core.exceptions import ToolExecutionError
@@ -26,6 +27,7 @@ DEFAULT_TIMEOUT = 15.0
 DEFAULT_MAX_BYTES = 5_000_000
 
 _HTML_MIME_TYPES = {"text/html", "application/xhtml+xml"}
+_FALLBACK_STATUS_CODES = {401, 403, 429, 503}
 _TEXT_MIME_TYPES = {
     "text/plain",
     "text/markdown",
@@ -46,6 +48,7 @@ def read_page(
     max_bytes: int = DEFAULT_MAX_BYTES,
     user_agent: str = DEFAULT_USER_AGENT,
     client: httpx.Client | None = None,
+    ddgs_fallback: bool | None = None,
 ) -> ReadPageOutput:
     """Fetch a URL and extract readable Markdown or text content."""
     params = ReadPageInput(
@@ -59,6 +62,7 @@ def read_page(
         max_bytes=max_bytes,
         user_agent=user_agent,
         client=client,
+        ddgs_fallback=ddgs_fallback,
     )
 
 
@@ -69,7 +73,9 @@ def _execute_read_page(
     max_bytes: int = DEFAULT_MAX_BYTES,
     user_agent: str = DEFAULT_USER_AGENT,
     client: httpx.Client | None = None,
+    ddgs_fallback: bool | None = None,
 ) -> ReadPageOutput:
+    use_fallback = (client is None) if ddgs_fallback is None else ddgs_fallback
     headers = {
         "User-Agent": user_agent,
         "Accept": (
@@ -79,13 +85,24 @@ def _execute_read_page(
         "Accept-Language": "en-US,en;q=0.9,tr;q=0.8",
     }
 
-    raw_bytes, final_url, content_type, encoding = _fetch_url(
-        params.url,
-        headers=headers,
-        timeout=timeout,
-        max_bytes=max_bytes,
-        client=client,
-    )
+    try:
+        raw_bytes, final_url, content_type, encoding = _fetch_url(
+            params.url,
+            headers=headers,
+            timeout=timeout,
+            max_bytes=max_bytes,
+            client=client,
+        )
+    except _FallbackEligibleHTTPError as exc:
+        if use_fallback:
+            fallback_output = _try_ddgs_extract(
+                params.url,
+                timeout=timeout,
+                max_chars=params.max_chars,
+            )
+            if fallback_output is not None:
+                return fallback_output
+        raise ToolExecutionError(str(exc), tool_name="read_page") from exc
 
     text = raw_bytes.decode(encoding or "utf-8", errors="replace")
     title: str | None = None
@@ -108,6 +125,15 @@ def _execute_read_page(
         )
 
     if not content:
+        if use_fallback:
+            fallback_output = _try_ddgs_extract(
+                final_url,
+                timeout=timeout,
+                max_chars=params.max_chars,
+                title=title,
+            )
+            if fallback_output is not None:
+                return fallback_output
         raise ToolExecutionError(
             f"No readable content could be extracted from {final_url}.",
             tool_name="read_page",
@@ -119,6 +145,44 @@ def _execute_read_page(
         title=title,
         content=content,
         content_type=content_type,
+        char_count=len(content),
+        truncated=truncated,
+    )
+
+
+class _FallbackEligibleHTTPError(Exception):
+    """Internal signal for HTTP blocks (e.g. 403/429) that may succeed via DDGS.extract()."""
+
+
+def _try_ddgs_extract(
+    url: str,
+    *,
+    timeout: float,
+    max_chars: int,
+    title: str | None = None,
+) -> ReadPageOutput | None:
+    try:
+        extracted = DDGS(timeout=max(1, int(timeout))).extract(url, fmt="text_markdown")
+    except Exception:
+        return None
+
+    raw_content = extracted.get("content") if isinstance(extracted, dict) else None
+    if isinstance(raw_content, bytes):
+        text = raw_content.decode("utf-8", errors="replace")
+    else:
+        text = str(raw_content or "")
+
+    content = _normalize_whitespace(text)
+    if not content:
+        return None
+
+    content, truncated = _truncate_text(content, max_chars=max_chars)
+    final_url = str(extracted.get("url") or url) if isinstance(extracted, dict) else url
+    return ReadPageOutput(
+        url=final_url,
+        title=title,
+        content=content,
+        content_type="text/markdown",
         char_count=len(content),
         truncated=truncated,
     )
@@ -160,10 +224,11 @@ def _fetch_url(
                 response.encoding,
             )
     except httpx.HTTPStatusError as exc:
-        raise ToolExecutionError(
-            f"HTTP {exc.response.status_code} while fetching {url}.",
-            tool_name="read_page",
-        ) from exc
+        status_code = exc.response.status_code
+        message = f"HTTP {status_code} while fetching {url}."
+        if status_code in _FALLBACK_STATUS_CODES:
+            raise _FallbackEligibleHTTPError(message) from exc
+        raise ToolExecutionError(message, tool_name="read_page") from exc
     except httpx.HTTPError as exc:
         raise ToolExecutionError(
             f"Request error while fetching {url}: {exc}",
@@ -261,6 +326,7 @@ def create_read_page_tool(
     max_bytes: int = DEFAULT_MAX_BYTES,
     user_agent: str = DEFAULT_USER_AGENT,
     client: httpx.Client | None = None,
+    ddgs_fallback: bool | None = None,
 ) -> Tool[ReadPageInput, ReadPageOutput]:
     """Create a configured `read_page` Tool instance."""
 
@@ -271,6 +337,7 @@ def create_read_page_tool(
             max_bytes=max_bytes,
             user_agent=user_agent,
             client=client,
+            ddgs_fallback=ddgs_fallback,
         )
 
     return Tool(

@@ -7,7 +7,9 @@ Framework-agnostic Python functions with Pydantic schemas, ready to plug into Op
 ## Tools
 
 - `web_search` — Web search via [`ddgs`](https://github.com/deedy5/ddgs)
-- `read_page` — Fetch a URL and extract clean Markdown/text (`httpx` + `trafilatura` / `bs4`)
+- `search_news` — Recent news search via [`ddgs`](https://github.com/deedy5/ddgs)
+- `search_videos` — Video search via [`ddgs`](https://github.com/deedy5/ddgs)
+- `read_page` — Fetch a URL and extract clean Markdown/text (`httpx` + `trafilatura` / `bs4`, with `ddgs.extract` fallback)
 - `get_weather` — Current weather and forecast by city via [`wttr.in`](https://github.com/chubin/wttr.in)
 - `get_current_time` — Current date/time for any IANA timezone (`zoneinfo`)
 - `calculate` — Safe AST-based math expression evaluator

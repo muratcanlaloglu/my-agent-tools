@@ -113,19 +113,28 @@ def test_schema_exporters() -> None:
 
 def test_registry_operations_and_default_registry() -> None:
     assert "web_search" in default_registry
+    assert "search_news" in default_registry
+    assert "search_videos" in default_registry
     assert "read_page" in default_registry
     assert "get_weather" in default_registry
     assert "get_current_time" in default_registry
     assert "calculate" in default_registry
-    assert len(default_registry) == 5
-    assert default_registry.names(tag="web") == ["web_search", "read_page"]
+    assert len(default_registry) == 7
+    assert default_registry.names(tag="web") == [
+        "web_search",
+        "search_news",
+        "search_videos",
+        "read_page",
+    ]
     assert default_registry.names(tag="search") == ["web_search"]
+    assert default_registry.names(tag="news") == ["search_news"]
+    assert default_registry.names(tag="videos") == ["search_videos"]
     assert default_registry.names(tag="weather") == ["get_weather"]
     assert default_registry.names(tag="utility") == ["get_current_time", "calculate"]
-    assert len(default_registry.to_openai_tools()) == 5
-    assert len(default_registry.to_openai_responses_tools()) == 5
-    assert len(default_registry.to_anthropic_tools()) == 5
-    assert len(default_registry.to_json_schemas()) == 5
+    assert len(default_registry.to_openai_tools()) == 7
+    assert len(default_registry.to_openai_responses_tools()) == 7
+    assert len(default_registry.to_anthropic_tools()) == 7
+    assert len(default_registry.to_json_schemas()) == 7
 
     registry = create_default_registry()
     echo = _make_echo_tool()

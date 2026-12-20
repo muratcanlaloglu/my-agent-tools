@@ -132,3 +132,167 @@ class ReadPageOutput(BaseModel):
         if self.truncated:
             header.append(f"Note: Content truncated to {self.char_count} characters.")
         return "\n".join(header) + "\n\n" + self.content
+
+
+class SearchNewsInput(BaseModel):
+    """Input parameters for the `search_news` tool."""
+
+    query: str = Field(
+        ...,
+        min_length=1,
+        description="News search query string.",
+    )
+    max_results: int = Field(
+        default=5,
+        ge=1,
+        le=20,
+        description="Maximum number of news articles to return (1-20).",
+    )
+    region: str = Field(
+        default="us-en",
+        description="Region/language code such as 'us-en', 'uk-en', 'tr-tr', or 'wt-wt'.",
+    )
+    safesearch: Literal["on", "moderate", "off"] = Field(
+        default="moderate",
+        description="Safe search filtering level.",
+    )
+    timelimit: Literal["d", "w", "m"] | None = Field(
+        default=None,
+        description="Optional recency filter: 'd' (day), 'w' (week), or 'm' (month).",
+    )
+    backend: str = Field(
+        default="auto",
+        description="News backend for ddgs (e.g. 'auto', 'bing', 'duckduckgo', 'yahoo').",
+    )
+
+    @field_validator("query")
+    @classmethod
+    def _strip_query(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("query must not be empty or whitespace only.")
+        return stripped
+
+
+class NewsSearchResult(BaseModel):
+    """A single news search result."""
+
+    title: str = Field(description="Headline of the news article.")
+    url: str = Field(description="Article URL.")
+    source: str | None = Field(default=None, description="Publisher or news source.")
+    date: str | None = Field(default=None, description="Publication timestamp or date.")
+    snippet: str = Field(default="", description="Short article excerpt.")
+
+
+class SearchNewsOutput(BaseModel):
+    """Structured output returned by `search_news`."""
+
+    query: str = Field(description="Executed news query.")
+    results: list[NewsSearchResult] = Field(
+        default_factory=list,
+        description="Ordered list of news results.",
+    )
+    total_results: int = Field(description="Number of returned news results.")
+
+    def to_markdown(self) -> str:
+        """Render news results as compact Markdown."""
+        if not self.results:
+            return f'No news found for "{self.query}".'
+
+        lines = [f'News results for "{self.query}":']
+        for idx, item in enumerate(self.results, start=1):
+            meta = [part for part in (item.source, item.date) if part]
+            suffix = f" ({' · '.join(meta)})" if meta else ""
+            lines.append(f"{idx}. [{item.title}]({item.url}){suffix}")
+            if item.snippet:
+                lines.append(f"   {item.snippet}")
+        return "\n".join(lines)
+
+
+class SearchVideosInput(BaseModel):
+    """Input parameters for the `search_videos` tool."""
+
+    query: str = Field(
+        ...,
+        min_length=1,
+        description="Video search query string.",
+    )
+    max_results: int = Field(
+        default=5,
+        ge=1,
+        le=20,
+        description="Maximum number of videos to return (1-20).",
+    )
+    region: str = Field(
+        default="us-en",
+        description="Region/language code such as 'us-en', 'uk-en', 'tr-tr', or 'wt-wt'.",
+    )
+    safesearch: Literal["on", "moderate", "off"] = Field(
+        default="moderate",
+        description="Safe search filtering level.",
+    )
+    timelimit: Literal["d", "w", "m"] | None = Field(
+        default=None,
+        description="Optional recency filter: 'd' (day), 'w' (week), or 'm' (month).",
+    )
+    duration: Literal["short", "medium", "long"] | None = Field(
+        default=None,
+        description="Optional duration filter: 'short', 'medium', or 'long'.",
+    )
+    resolution: Literal["high", "standard"] | None = Field(
+        default=None,
+        description="Optional resolution filter: 'high' or 'standard'.",
+    )
+    backend: str = Field(
+        default="auto",
+        description="Video backend for ddgs (e.g. 'auto', 'duckduckgo').",
+    )
+
+    @field_validator("query")
+    @classmethod
+    def _strip_query(cls, value: str) -> str:
+        stripped = value.strip()
+        if not stripped:
+            raise ValueError("query must not be empty or whitespace only.")
+        return stripped
+
+
+class VideoSearchResult(BaseModel):
+    """A single video search result."""
+
+    title: str = Field(description="Video title.")
+    url: str = Field(description="Video URL.")
+    duration: str | None = Field(default=None, description="Video duration.")
+    publisher: str | None = Field(default=None, description="Hosting platform (e.g. YouTube).")
+    uploader: str | None = Field(default=None, description="Channel or uploader name.")
+    published: str | None = Field(default=None, description="Publication date.")
+    description: str = Field(default="", description="Short video description.")
+
+
+class SearchVideosOutput(BaseModel):
+    """Structured output returned by `search_videos`."""
+
+    query: str = Field(description="Executed video query.")
+    results: list[VideoSearchResult] = Field(
+        default_factory=list,
+        description="Ordered list of video results.",
+    )
+    total_results: int = Field(description="Number of returned video results.")
+
+    def to_markdown(self) -> str:
+        """Render video results as compact Markdown."""
+        if not self.results:
+            return f'No videos found for "{self.query}".'
+
+        lines = [f'Video results for "{self.query}":']
+        for idx, item in enumerate(self.results, start=1):
+            meta = [
+                part
+                for part in (item.uploader or item.publisher, item.duration, item.published)
+                if part
+            ]
+            suffix = f" ({' · '.join(meta)})" if meta else ""
+            lines.append(f"{idx}. [{item.title}]({item.url}){suffix}")
+            if item.description:
+                lines.append(f"   {item.description}")
+        return "\n".join(lines)
