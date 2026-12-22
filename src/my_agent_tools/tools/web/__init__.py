@@ -1,9 +1,19 @@
-"""Web tools: `web_search`, `search_news`, `search_videos`, and `read_page`."""
+"""Web tools: search, news, videos, page reader, RSS feeds, and HTTP requests."""
 
+from my_agent_tools.tools.web.http_request import (
+    create_http_request_tool,
+    http_request,
+    http_request_tool,
+)
 from my_agent_tools.tools.web.models import (
+    FetchRssInput,
+    FetchRssOutput,
+    HttpRequestInput,
+    HttpRequestOutput,
     NewsSearchResult,
     ReadPageInput,
     ReadPageOutput,
+    RssItem,
     SearchNewsInput,
     SearchNewsOutput,
     SearchVideosInput,
@@ -23,6 +33,11 @@ from my_agent_tools.tools.web.read_page import (
     read_page,
     read_page_tool,
 )
+from my_agent_tools.tools.web.rss import (
+    create_fetch_rss_tool,
+    fetch_rss,
+    fetch_rss_tool,
+)
 from my_agent_tools.tools.web.search import (
     create_web_search_tool,
     web_search,
@@ -35,9 +50,14 @@ from my_agent_tools.tools.web.videos import (
 )
 
 __all__ = [
+    "FetchRssInput",
+    "FetchRssOutput",
+    "HttpRequestInput",
+    "HttpRequestOutput",
     "NewsSearchResult",
     "ReadPageInput",
     "ReadPageOutput",
+    "RssItem",
     "SearchNewsInput",
     "SearchNewsOutput",
     "SearchVideosInput",
@@ -46,10 +66,16 @@ __all__ = [
     "WebSearchInput",
     "WebSearchOutput",
     "WebSearchResult",
+    "create_fetch_rss_tool",
+    "create_http_request_tool",
     "create_read_page_tool",
     "create_search_news_tool",
     "create_search_videos_tool",
     "create_web_search_tool",
+    "fetch_rss",
+    "fetch_rss_tool",
+    "http_request",
+    "http_request_tool",
     "read_page",
     "read_page_tool",
     "search_news",

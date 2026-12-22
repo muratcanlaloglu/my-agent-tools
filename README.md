@@ -6,13 +6,20 @@ Framework-agnostic Python functions with Pydantic schemas, ready to plug into Op
 
 ## Tools
 
+### Built-in (`default_registry`)
 - `web_search` — Web search via [`ddgs`](https://github.com/deedy5/ddgs)
 - `search_news` — Recent news search via [`ddgs`](https://github.com/deedy5/ddgs)
 - `search_videos` — Video search via [`ddgs`](https://github.com/deedy5/ddgs)
 - `read_page` — Fetch a URL and extract clean Markdown/text (`httpx` + `trafilatura` / `bs4`, with `ddgs.extract` fallback)
+- `fetch_rss` — Parse RSS 2.0 and Atom XML feeds
+- `http_request` — Send HTTP requests (`GET`/`POST`/`PUT`/`PATCH`/`DELETE`/`HEAD`) with optional domain/method allowlists
 - `get_weather` — Current weather and forecast by city via [`wttr.in`](https://github.com/chubin/wttr.in)
+- `convert_currency` — Live ECB currency conversion via [`frankfurter.dev`](https://frankfurter.dev)
 - `get_current_time` — Current date/time for any IANA timezone (`zoneinfo`)
 - `calculate` — Safe AST-based math expression evaluator
+
+### Sandboxed Filesystem (`create_filesystem_tools(root_dir=...)`)
+- `read_file`, `write_file`, `edit_file`, `list_dir`, `search_files` — Scoped strictly to `root_dir` (blocks path traversal and symlink escapes)
 
 ## Setup
 
@@ -42,15 +49,21 @@ if results.results:
 ### With an Agent / LLM Tool Calling
 
 ```python
-from my_agent_tools import default_registry
+from my_agent_tools import create_default_registry, create_filesystem_tools
 
-openai_tools = default_registry.to_openai_tools()
-openai_responses_tools = default_registry.to_openai_responses_tools()
-anthropic_tools = default_registry.to_anthropic_tools()
+registry = create_default_registry()
 
-output_json = default_registry.execute_json(
-    "web_search",
-    '{"query": "latest python release", "max_results": 3}',
+# Optionally attach sandboxed filesystem tools for a specific folder
+for tool in create_filesystem_tools("./workspace"):
+    registry.register(tool)
+
+openai_tools = registry.to_openai_tools()
+openai_responses_tools = registry.to_openai_responses_tools()
+anthropic_tools = registry.to_anthropic_tools()
+
+output_json = registry.execute_json(
+    "convert_currency",
+    '{"amount": 100, "from_currency": "USD", "to_currency": "TRY"}',
 )
 ```
 

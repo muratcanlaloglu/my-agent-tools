@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from typing import Literal
+from typing import Any, Literal
 from urllib.parse import urlparse
 
 from pydantic import BaseModel, Field, field_validator
@@ -295,4 +295,137 @@ class SearchVideosOutput(BaseModel):
             lines.append(f"{idx}. [{item.title}]({item.url}){suffix}")
             if item.description:
                 lines.append(f"   {item.description}")
+        return "\n".join(lines)
+
+
+class FetchRssInput(BaseModel):
+    """Input parameters for `fetch_rss`."""
+
+    url: str = Field(
+        ...,
+        description="HTTP or HTTPS URL of an RSS or Atom feed.",
+    )
+    max_items: int = Field(
+        default=10,
+        ge=1,
+        le=50,
+        description="Maximum number of feed entries to return (1-50).",
+    )
+
+    @field_validator("url")
+    @classmethod
+    def _validate_http_url(cls, value: str) -> str:
+        stripped = value.strip()
+        parsed = urlparse(stripped)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            raise ValueError("url must be a valid http:// or https:// URL.")
+        return stripped
+
+
+class RssItem(BaseModel):
+    """A single entry parsed from an RSS or Atom feed."""
+
+    title: str = Field(description="Entry title.")
+    url: str | None = Field(default=None, description="Entry link URL.")
+    published: str | None = Field(default=None, description="Publication or update timestamp.")
+    author: str | None = Field(default=None, description="Entry author, if available.")
+    summary: str = Field(default="", description="Plain-text summary or excerpt.")
+
+
+class FetchRssOutput(BaseModel):
+    """Structured output returned by `fetch_rss`."""
+
+    url: str = Field(description="Final resolved feed URL.")
+    feed_title: str | None = Field(default=None, description="Title of the feed.")
+    feed_description: str | None = Field(default=None, description="Feed subtitle or description.")
+    items: list[RssItem] = Field(default_factory=list, description="Parsed feed items.")
+    total_items: int = Field(description="Number of returned feed items.")
+
+    def to_markdown(self) -> str:
+        """Render the feed items as compact Markdown."""
+        header = self.feed_title or self.url
+        if not self.items:
+            return f"No entries found in feed '{header}'."
+
+        lines = [f"# {header}"]
+        if self.feed_description:
+            lines.append(self.feed_description)
+        lines.append("")
+        for idx, item in enumerate(self.items, start=1):
+            label = f"[{item.title}]({item.url})" if item.url else item.title
+            meta = [part for part in (item.author, item.published) if part]
+            suffix = f" ({' · '.join(meta)})" if meta else ""
+            lines.append(f"{idx}. {label}{suffix}")
+            if item.summary:
+                lines.append(f"   {item.summary}")
+        return "\n".join(lines)
+
+
+class HttpRequestInput(BaseModel):
+    """Input parameters for `http_request`."""
+
+    url: str = Field(..., description="HTTP or HTTPS endpoint URL.")
+    method: Literal["GET", "POST", "PUT", "PATCH", "DELETE", "HEAD"] = Field(
+        default="GET",
+        description="HTTP method to send.",
+    )
+    headers: dict[str, str] | None = Field(
+        default=None,
+        description="Optional HTTP request headers.",
+    )
+    params: dict[str, str | int | float | bool] | None = Field(
+        default=None,
+        description="Optional URL query parameters.",
+    )
+    json_body: dict[str, Any] | list[Any] | None = Field(
+        default=None,
+        description="Optional JSON payload to send as the request body.",
+    )
+    body: str | None = Field(
+        default=None,
+        description="Optional raw text request body (ignored if json_body is provided).",
+    )
+    max_chars: int = Field(
+        default=15_000,
+        ge=200,
+        le=100_000,
+        description="Maximum number of response body characters to return.",
+    )
+
+    @field_validator("url")
+    @classmethod
+    def _validate_http_url(cls, value: str) -> str:
+        stripped = value.strip()
+        parsed = urlparse(stripped)
+        if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+            raise ValueError("url must be a valid http:// or https:// URL.")
+        return stripped
+
+
+class HttpRequestOutput(BaseModel):
+    """Structured output returned by `http_request`."""
+
+    url: str = Field(description="Final resolved response URL.")
+    method: str = Field(description="HTTP method executed.")
+    status_code: int = Field(description="HTTP status code.")
+    ok: bool = Field(description="True if status_code is between 200 and 399.")
+    content_type: str = Field(description="Normalized MIME content type of the response.")
+    headers: dict[str, str] = Field(
+        default_factory=dict,
+        description="Response headers.",
+    )
+    body: str = Field(default="", description="Decoded response body (pretty-printed if JSON).")
+    truncated: bool = Field(default=False, description="True if response body was truncated.")
+
+    def to_markdown(self) -> str:
+        """Render HTTP response summary and body."""
+        lines = [
+            f"{self.method} {self.url} -> {self.status_code}",
+            f"Content-Type: {self.content_type or 'unknown'}",
+        ]
+        if self.truncated:
+            lines.append("Note: Response body truncated.")
+        if self.body:
+            lines.append("")
+            lines.append(self.body)
         return "\n".join(lines)
