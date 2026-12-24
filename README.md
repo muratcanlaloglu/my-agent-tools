@@ -10,9 +10,11 @@ Framework-agnostic Python functions with Pydantic schemas, ready to plug into Op
 - `web_search` — Web search via [`ddgs`](https://github.com/deedy5/ddgs)
 - `search_news` — Recent news search via [`ddgs`](https://github.com/deedy5/ddgs)
 - `search_videos` — Video search via [`ddgs`](https://github.com/deedy5/ddgs)
-- `read_page` — Fetch a URL and extract clean Markdown/text (`httpx` + `trafilatura` / `bs4`, with `ddgs.extract` fallback)
+- `read_page` — Fetch a URL and extract clean Markdown/text (`httpx` + `trafilatura` / `bs4`, with `ddgs.extract` fallback and automatic PDF extraction)
 - `fetch_rss` — Parse RSS 2.0 and Atom XML feeds
 - `http_request` — Send HTTP requests (`GET`/`POST`/`PUT`/`PATCH`/`DELETE`/`HEAD`) with optional domain/method allowlists
+- `read_pdf` — Extract text and metadata from PDF URLs or sandboxed local PDFs (`pypdf`) with page range pagination
+- `get_youtube_transcript` — Fetch YouTube video captions/transcripts by URL or ID (`youtube-transcript-api`)
 - `get_weather` — Current weather and forecast by city via [`wttr.in`](https://github.com/chubin/wttr.in)
 - `convert_currency` — Live ECB currency conversion via [`frankfurter.dev`](https://frankfurter.dev)
 - `get_current_time` — Current date/time for any IANA timezone (`zoneinfo`)

@@ -150,6 +150,50 @@ def test_read_page_rejects_unsupported_content_type_and_http_errors() -> None:
             read_page("https://example.com/missing", client=client)
 
 
+def test_read_page_extracts_pdf_url() -> None:
+    import io
+
+    from pypdf import PdfWriter
+    from pypdf.generic import DecodedStreamObject, DictionaryObject, NameObject
+
+    writer = PdfWriter()
+    font_ref = writer._add_object(
+        DictionaryObject(
+            {
+                NameObject("/Type"): NameObject("/Font"),
+                NameObject("/Subtype"): NameObject("/Type1"),
+                NameObject("/BaseFont"): NameObject("/Helvetica"),
+            }
+        )
+    )
+    page = writer.add_blank_page(width=612, height=792)
+    stream = DecodedStreamObject()
+    stream.set_data(b"BT /F1 12 Tf 72 720 Td (PDF content via read_page) Tj ET")
+    page[NameObject("/Contents")] = writer._add_object(stream)
+    page[NameObject("/Resources")] = DictionaryObject(
+        {NameObject("/Font"): DictionaryObject({NameObject("/F1"): font_ref})}
+    )
+    writer.add_metadata({"/Title": "Linked PDF"})
+    buf = io.BytesIO()
+    writer.write(buf)
+    pdf_bytes = buf.getvalue()
+
+    def pdf_handler(request: httpx.Request) -> httpx.Response:
+        return httpx.Response(
+            200,
+            content=pdf_bytes,
+            headers={"content-type": "application/pdf"},
+            request=request,
+        )
+
+    with _mock_client(pdf_handler) as client:
+        output = read_page("https://example.com/paper.pdf", client=client)
+
+    assert output.content_type == "application/pdf"
+    assert output.title == "Linked PDF"
+    assert "PDF content via read_page" in output.content
+
+
 def test_read_page_falls_back_to_ddgs_extract_on_http_403() -> None:
     def blocked_handler(request: httpx.Request) -> httpx.Response:
         return httpx.Response(403, text="Forbidden", request=request)

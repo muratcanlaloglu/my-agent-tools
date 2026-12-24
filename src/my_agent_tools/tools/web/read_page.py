@@ -12,6 +12,7 @@ from ddgs import DDGS
 
 from my_agent_tools.core.base import Tool
 from my_agent_tools.core.exceptions import ToolExecutionError
+from my_agent_tools.tools.documents.pdf import extract_pdf_bytes
 from my_agent_tools.tools.web.models import ReadPageInput, ReadPageOutput
 
 READ_PAGE_DESCRIPTION = (
@@ -103,6 +104,21 @@ def _execute_read_page(
             if fallback_output is not None:
                 return fallback_output
         raise ToolExecutionError(str(exc), tool_name="read_page") from exc
+
+    if content_type == "application/pdf" or raw_bytes.startswith(b"%PDF-"):
+        extracted_pdf = extract_pdf_bytes(
+            raw_bytes,
+            max_chars=params.max_chars,
+            tool_name="read_page",
+        )
+        return ReadPageOutput(
+            url=final_url,
+            title=extracted_pdf.title,
+            content=extracted_pdf.content,
+            content_type="application/pdf",
+            char_count=len(extracted_pdf.content),
+            truncated=extracted_pdf.truncated,
+        )
 
     text = raw_bytes.decode(encoding or "utf-8", errors="replace")
     title: str | None = None

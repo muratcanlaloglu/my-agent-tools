@@ -118,11 +118,13 @@ def test_registry_operations_and_default_registry() -> None:
     assert "read_page" in default_registry
     assert "fetch_rss" in default_registry
     assert "http_request" in default_registry
+    assert "read_pdf" in default_registry
+    assert "get_youtube_transcript" in default_registry
     assert "get_weather" in default_registry
     assert "convert_currency" in default_registry
     assert "get_current_time" in default_registry
     assert "calculate" in default_registry
-    assert len(default_registry) == 10
+    assert len(default_registry) == 12
     assert default_registry.names(tag="web") == [
         "web_search",
         "search_news",
@@ -136,13 +138,15 @@ def test_registry_operations_and_default_registry() -> None:
     assert default_registry.names(tag="videos") == ["search_videos"]
     assert default_registry.names(tag="rss") == ["fetch_rss"]
     assert default_registry.names(tag="http") == ["http_request"]
+    assert default_registry.names(tag="documents") == ["read_pdf"]
+    assert default_registry.names(tag="media") == ["get_youtube_transcript"]
     assert default_registry.names(tag="weather") == ["get_weather"]
     assert default_registry.names(tag="finance") == ["convert_currency"]
     assert default_registry.names(tag="utility") == ["get_current_time", "calculate"]
-    assert len(default_registry.to_openai_tools()) == 10
-    assert len(default_registry.to_openai_responses_tools()) == 10
-    assert len(default_registry.to_anthropic_tools()) == 10
-    assert len(default_registry.to_json_schemas()) == 10
+    assert len(default_registry.to_openai_tools()) == 12
+    assert len(default_registry.to_openai_responses_tools()) == 12
+    assert len(default_registry.to_anthropic_tools()) == 12
+    assert len(default_registry.to_json_schemas()) == 12
 
     registry = create_default_registry()
     echo = _make_echo_tool()
