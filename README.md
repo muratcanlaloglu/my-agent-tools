@@ -20,8 +20,10 @@ Framework-agnostic Python functions with Pydantic schemas, ready to plug into Op
 - `get_current_time` — Current date/time for any IANA timezone (`zoneinfo`)
 - `calculate` — Safe AST-based math expression evaluator
 
-### Sandboxed Filesystem (`create_filesystem_tools(root_dir=...)`)
-- `read_file`, `write_file`, `edit_file`, `list_dir`, `search_files` — Scoped strictly to `root_dir` (blocks path traversal and symlink escapes)
+### Sandboxed & Stateful Toolsets
+- **Filesystem (`create_filesystem_tools(root_dir=...)`)**: `read_file`, `write_file`, `edit_file`, `list_dir`, `search_files` — Scoped strictly to `root_dir` (blocks path traversal and symlink escapes)
+- **Memory (`create_memory_tools(db_path=...)`)**: `save_memory`, `search_memory`, `list_memories`, `delete_memory` — SQLite + FTS5 full-text search (supports `":memory:"` or persistent `.db` file)
+- **Todo (`create_todo_tools(db_path=...)`)**: `add_todo`, `update_todo`, `list_todos`, `delete_todo` — SQLite-backed task & plan tracking
 
 ## Setup
 
@@ -51,12 +53,21 @@ if results.results:
 ### With an Agent / LLM Tool Calling
 
 ```python
-from my_agent_tools import create_default_registry, create_filesystem_tools
+from my_agent_tools import (
+    create_default_registry,
+    create_filesystem_tools,
+    create_memory_tools,
+    create_todo_tools,
+)
 
 registry = create_default_registry()
 
-# Optionally attach sandboxed filesystem tools for a specific folder
+# Optionally attach sandboxed filesystem, persistent memory, and todo tools
 for tool in create_filesystem_tools("./workspace"):
+    registry.register(tool)
+for tool in create_memory_tools("./agent_memory.db"):
+    registry.register(tool)
+for tool in create_todo_tools("./agent_todos.db"):
     registry.register(tool)
 
 openai_tools = registry.to_openai_tools()
