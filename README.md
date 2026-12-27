@@ -29,6 +29,42 @@ Framework-agnostic Python functions with Pydantic schemas, ready to plug into Op
 
 ```bash
 uv sync
+# With MCP server support:
+uv sync --extra mcp
+```
+
+## MCP Server
+
+Run all tools as a stdio MCP server (compatible with Claude Desktop, Cursor, Antigravity, etc.):
+
+```bash
+# Built-in stateless tools (12 tools)
+uv run my-agent-tools-mcp
+
+# Enable sandboxed filesystem, persistent memory, and todo tools (all 25 tools)
+uv run my-agent-tools-mcp \
+  --workspace ./workspace \
+  --memory-db ./agent_memory.db \
+  --todo-db ./agent_todos.db
+```
+
+Example MCP client config (`claude_desktop_config.json` / Cursor `mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "my-agent-tools": {
+      "command": "uv",
+      "args": [
+        "--directory", "/path/to/my-agent-tools",
+        "run", "my-agent-tools-mcp",
+        "--workspace", "/path/to/workspace",
+        "--memory-db", "/path/to/memory.db",
+        "--todo-db", "/path/to/todos.db"
+      ]
+    }
+  }
+}
 ```
 
 ## Usage

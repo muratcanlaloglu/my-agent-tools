@@ -18,8 +18,17 @@ dependencies = [
     "youtube-transcript-api>=1.0.0",
 ]
 
+[project.optional-dependencies]
+mcp = [
+    "mcp>=2.0.0",
+]
+
+[project.scripts]
+my-agent-tools-mcp = "my_agent_tools.mcp_server:main"
+
 [dependency-groups]
 dev = [
+    "mcp>=2.0.0",
     "pytest>=8.3.0",
     "ruff>=0.9.0",
 ]
